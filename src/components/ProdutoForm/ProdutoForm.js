@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import styles from './ProdutoForm.css';
+import { useState } from "react";
 
-function ProdutoForm() {
+
+function ProdutoForm(onAdicionar) {
     const [nome, setNome] = useState('');
     const [preco, setPreco] = useState('');
     const [quantidade, setQuantidade] = useState('');
@@ -55,4 +57,6 @@ function ProdutoForm() {
     );
 };
 
-export default ProdutoForm;
+
+
+export default ProdutoForm
