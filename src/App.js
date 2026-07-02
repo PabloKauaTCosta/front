@@ -1,75 +1,66 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import './App.css';
+import ProdutoForm from './components/ProdutoForm/ProdutoForm'; 
 import ListaProdutos from './components/ProdutoForm/ListaProdutos';
 
 function App() {
-  const [nome, setNome] = useState("");
-  const [preco, setPreco] = useState("");
-  const [quantidade, setQuantidade] = useState("");
+  const [produtos, setProdutos] = useState(() => {
+    const dadosSalvos = localStorage.getItem("produtos");
+    return dadosSalvos ? JSON.parse(dadosSalvos) : [ ];
+  });
   
-  const [produtos, setProdutos] = useState([
-    { id: 1, nome: 'Notebook', preco: 3500, quantidade: 5 },
-    { id: 2, nome: 'Mouse', preco: 80, quantidade: 20 },
-    { id: 3, nome: 'Teclado', preco: 150, quantidade: 10 }
-  ]);
+  const [produtoEditando, setProdutoEditando] = useState(null);
+  
+  useEffect(() => {
+    localStorage.setItem("produtos", JSON.stringify(produtos));
+  }, [produtos]);
+  
+  function limparTudo() {
+    setProdutos([ ]);
+    localStorage.removeItem("produtos");
+  }
   
   const adicionarProduto = (novoProduto) => {
     setProdutos([...produtos, novoProduto]);
   };
   
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    
-    const novoProduto = {
-      id: Date.now(),
-      nome,
-      preco: Number(preco),
-      quantidade: Number(quantidade)
-    };
-    
-    adicionarProduto(novoProduto);
-    
-    setNome("");
-    setPreco("");
-    setQuantidade("");
+  const iniciarEdicao = (produto) => {
+    setProdutoEditando(produto);
   };
   
-  return (
-    <div className="App">
-    <h1>Sistema de Produto</h1>
-    
-    <form onSubmit={handleSubmit}>
-    <input
-    placeholder='Nome'
-    value={nome}
-    onChange={(e) => setNome(e.target.value)}
-    />
-    <input
-    placeholder='Preço'
-    value={preco}
-    onChange={(e) => setPreco(e.target.value)}
-    />
-    <input
-    placeholder='Quantidade'
-    value={quantidade}
-    onChange={(e) => setQuantidade(e.target.value)}
-    />
-    <button type='submit'>Adicionar</button>
-    </form>
-    
-    <ListaProdutos produtos={produtos} />
-    </div>
+  
+  const atualizarProduto = (produtoAtualizado) => {
+    const listaAtualizada = produtos.map((produto) =>
+      produto.id === produtoAtualizado.id ? produtoAtualizado : produto
   );
+  setProdutos(listaAtualizada);
+  setProdutoEditando(null); 
+};
 
-  function removerProduto(id) {
-    const novosProdutos = produtos.filter((produto) => produto.id !== id);
-    setProdutos(novosProdutos);
+const removerProduto = (id) => {
+  const novosProdutos = produtos.filter((produto) => produto.id !== id);
+  setProdutos(novosProdutos);
+};
 
-    <ListaProdutos
-    produtos={produtos}
-    onRemover={removerProduto}
-    />
-  }
+return (
+  <div className="App">
+  <h1>Sistema de Produto</h1>
+  
+  <ProdutoForm 
+  onAdicionar={adicionarProduto}
+  onAtualizar={atualizarProduto}
+  produtoEditando={produtoEditando}
+  />
+
+  <button onClick={limparTudo}>Limpar Tudo</button>
+  
+  <ListaProdutos 
+  produtos={produtos} 
+  onRemover={removerProduto}
+  onEditar={iniciarEdicao} 
+  />
+  </div>
+);
 }
 
 export default App;
